@@ -95,6 +95,19 @@ it('leaves other translation namespaces untouched', function () {
         ->and(__('validation.required'))->toBe('validation.required');
 });
 
+it('exposes live translation paths to reflection-based tools', function () {
+    $loader = app('translation.loader');
+    $wrapped = $loader->getWrappedLoader();
+    $property = (new ReflectionClass($loader))->getProperty('paths');
+
+    expect($property->getValue($loader))->toBe($wrapped->paths());
+
+    $wrapped->addPath('/extra-translations');
+    expect($property->getValue($loader))->toContain('/extra-translations');
+    $loader->addPath('/more-translations');
+    expect($property->getValue($loader))->toBe($wrapped->paths())->toContain('/more-translations');
+});
+
 it('has no hard-coded english labels left in the chat views', function () {
     $views = [
         'livewire/copilot-chat.blade.php',

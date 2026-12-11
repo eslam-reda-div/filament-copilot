@@ -2,7 +2,6 @@
     open: @entangle('isOpen'),
     sidebarOpen: false,
     sidebarLoading: false,
-    conversationLoading: false,
     streamingEnabled: true,
     isStreaming: false,
     streamedContent: '',
@@ -55,7 +54,6 @@
                         this.toolCalls = [];
                         this.isStreaming = false;
                     }
-                    this.conversationLoading = false;
                     this.$nextTick(() => this.scrollToBottom());
                 }
             })
@@ -76,7 +74,6 @@
 
         this._cleanups.push(
             Livewire.on('copilot-load-conversation', () => {
-                this.conversationLoading = true;
                 this.sidebarOpen = false;
             })
         );
@@ -508,7 +505,7 @@
             @include('filament-copilot::components.feedback-form')
 
             {{-- Conversation loading overlay --}}
-            <div x-show="conversationLoading" x-transition.opacity.duration.200ms x-cloak
+            <div wire:loading.flex wire:target="loadConversation"
                 class="absolute inset-0 z-20 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm flex items-center justify-center">
                 <div class="flex flex-col items-center gap-3">
                     <svg class="animate-spin w-7 h-7 text-primary-500" xmlns="http://www.w3.org/2000/svg" fill="none"

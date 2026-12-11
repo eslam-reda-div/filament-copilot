@@ -23,6 +23,9 @@ class EnglishFallbackLoader implements Loader
 {
     public const BASE_LOCALE = 'en';
 
+    /** @var array<int, string> Translation paths exposed for reflection-based tooling. */
+    protected array $paths = [];
+
     /**
      * @param  Closure(): ?string  $fallbackLocale
      */
@@ -30,7 +33,19 @@ class EnglishFallbackLoader implements Loader
         protected Loader $loader,
         protected string $namespace,
         protected Closure $fallbackLocale,
-    ) {}
+    ) {
+        $reflection = new \ReflectionObject($loader);
+
+        if ($reflection->hasProperty('paths') && is_array($reflection->getProperty('paths')->getValue($loader))) {
+            $getPaths = Closure::bind(function &() {
+                return $this->paths;
+            }, $loader, $reflection->getProperty('paths')->getDeclaringClass()->getName());
+            $this->paths = &$getPaths();
+        } elseif ($reflection->hasProperty('path')) {
+            $path = $reflection->getProperty('path')->getValue($loader);
+            $this->paths = is_array($path) ? $path : (is_string($path) ? [$path] : []);
+        }
+    }
 
     public function load($locale, $group, $namespace = null)
     {
